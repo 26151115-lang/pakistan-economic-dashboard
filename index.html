@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pakistan Economic Indicators</title>
+<meta name="claude:search" content="Interactive dashboard of Pakistan's main macroeconomic indicators: CPI inflation, SBP policy rate, GDP growth, rupee exchange rate, foreign exchange reserves, workers' remittances, current account and the KSE-100 stock index. Hover charts for exact values. Includes data tables and sources. Similar to an economic data monitor or macro dashboard.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one narrow header, a row of eight indicator tiles, then paired chart cards (inflation and rates first), a data-table drawer and a sources list. */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#14181f; --ink2:#5b6470;
+  --grid:#e7e9ec; --axis:#c2c6cc; --border:rgba(11,11,11,.10);
+  --s1:#257de0; --s2:#f47230; --band:rgba(37,125,224,.09); --link:#1b64be;
+  --font-head:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0d10; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c;
+    --grid:#303030; --axis:#474747; --border:rgba(255,255,255,.10);
+    --s1:#338ced; --s2:#e76624; --band:rgba(51,140,237,.16); --link:#84b9f3;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0d10; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c;
+  --grid:#303030; --axis:#474747; --border:rgba(255,255,255,.10);
+  --s1:#338ced; --s2:#e76624; --band:rgba(51,140,237,.16); --link:#84b9f3;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.5;
+  padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--font-head);margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;font-weight:700;letter-spacing:-.01em}
+h2{font-size:16px;font-weight:600}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.lead{color:var(--ink2);max-width:62ch;margin:8px 0 0}
+.head{display:flex;flex-direction:column;gap:6px}
+.next{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px}
+.pill{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--axis);border-radius:99px;padding:1px 8px;color:var(--ink2)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;min-width:0}
+.tile .k{font-size:12px;color:var(--ink2);font-weight:500}
+.tile .v{font-family:var(--font-head);font-size:30px;font-weight:600;line-height:1.15;margin:4px 0 2px;letter-spacing:-.01em}
+.tile .d{font-size:12px;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.card.wide{grid-column:1/-1}
+.sub{color:var(--ink2);font-size:13px;margin:0;max-width:70ch}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:2px}
+.legend i,.tip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chart{position:relative;min-width:0}
+.chart svg{display:block;max-width:100%}
+.tick{fill:var(--ink2);font:11px var(--font-body)}
+.val{fill:var(--ink);font:600 12px var(--font-body)}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.band{fill:var(--band)}
+.xh{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3}
+.bar{fill:var(--s1)}
+.tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--axis);border-radius:6px;padding:6px 9px;font-size:12px;white-space:nowrap;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.tip .th{font-weight:600;margin-bottom:2px}
+.hb{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.hb .r{display:grid;grid-template-columns:96px 1fr 64px;align-items:center;gap:10px;font-size:13px}
+.hb .t{background:var(--grid);border-radius:0 4px 4px 0;height:16px}
+.hb .f{background:var(--s1);height:16px;border-radius:0 4px 4px 0;min-width:2px}
+.hb .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 28px;margin:6px 0 0;padding:0;list-style:none}
+.read li{min-width:0}
+.read b{font-family:var(--font-head);font-weight:600;display:block}
+.read span{color:var(--ink2)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px}
+summary{cursor:pointer;font-family:var(--font-head);font-weight:600;font-size:15px}
+summary:focus-visible,a:focus-visible,.hit:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--grid);font-size:13px}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:500}
+.src{margin:6px 0 0;padding-left:18px;color:var(--ink2);font-size:13px;columns:2 320px}
+.src li{margin-bottom:4px;break-inside:avoid}
+.src a{color:var(--link)}
+.note{color:var(--ink2);font-size:12px;margin:0}
+@media (prefers-reduced-motion:no-preference){.tile{transition:border-color .15s}.tile:hover{border-color:var(--axis)}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">Data as of 11 December 2026</div>
+    <h1>Pakistan economic indicators</h1>
+    <p class="lead">Prices, interest rates, output, the rupee, reserves, remittances, trade and the stock market, in one place. Hover or tap any chart for exact values.</p>
+  </header>
+
+  <div class="next"><span class="pill">Coming up</span><span>The State Bank's Monetary Policy Committee meets on Monday 14 December. A brokerage survey expects the policy rate to stay at 12%.</span></div>
+
+  <section class="tiles" aria-label="Latest readings">
+    <div class="tile"><div class="k">CPI inflation, year on year</div><div class="v">9.74%</div><div class="d">Nov 2026. Oct 9.61%. SBP target 5–7%</div></div>
+    <div class="tile"><div class="k">SBP policy rate</div><div class="v">12.00%</div><div class="d">Raised 50 bps on 26 Oct</div></div>
+    <div class="tile"><div class="k">GDP growth, FY26</div><div class="v">3.65%</div><div class="d">Q4 only 2.0%. Economy $450.4bn</div></div>
+    <div class="tile"><div class="k">Rupees per US dollar</div><div class="v">276.36</div><div class="d">Interbank close, 3 Dec</div></div>
+    <div class="tile"><div class="k">SBP reserves</div><div class="v">$21.6bn</div><div class="d">27 Nov. Total liquid $26.7bn</div></div>
+    <div class="tile"><div class="k">Workers' remittances</div><div class="v">$3.89bn</div><div class="d">Oct 2026, up 13.8% on a year ago</div></div>
+    <div class="tile"><div class="k">Current account</div><div class="v">+$39m</div><div class="d">Oct 2026. Jul–Oct deficit $850m</div></div>
+    <div class="tile"><div class="k">KSE-100 index</div><div class="v">171,935</div><div class="d">9 Dec close, 3.2% below 1 Dec</div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card wide">
+      <h2>Inflation and the policy rate</h2>
+      <p class="sub">Annual CPI inflation has been above the top of the SBP's 5–7% target range every month since March 2026. The policy rate rose by 150 basis points over the same period.</p>
+      <div class="legend"><span><i style="background:var(--s1)"></i>CPI inflation, year on year</span><span><i style="background:var(--s2)"></i>SBP policy rate (month end)</span></div>
+      <div class="chart" id="c-infl"></div>
+    </div>
+
+    <div class="card">
+      <h2>Real GDP growth</h2>
+      <p class="sub">Annual growth by fiscal year (July to June). FY26 is the latest estimate from the National Accounts Committee.</p>
+      <div class="chart" id="c-gdp"></div>
+    </div>
+
+    <div class="card">
+      <h2>Workers' remittances</h2>
+      <p class="sub">Monthly inflows in US$ billion. SBP now projects $45bn for FY27, up from an earlier $44bn.</p>
+      <div class="chart" id="c-rem"></div>
+    </div>
+
+    <div class="card">
+      <h2>Where remittances come from</h2>
+      <p class="sub">October 2026, US$ million.</p>
+      <div class="hb" id="c-cor"></div>
+    </div>
+
+    <div class="card">
+      <h2>Current account balance</h2>
+      <p class="sub">FY27 so far, US$ million. October's surplus followed a $371m deficit in September.</p>
+      <div class="chart" id="c-ca"></div>
+    </div>
+
+    <div class="card">
+      <h2>SBP foreign exchange reserves</h2>
+      <p class="sub">Reserves held by the State Bank, US$ billion, at the dates SBP reported them.</p>
+      <div class="chart" id="c-res"></div>
+    </div>
+
+    <div class="card">
+      <h2>Rupee against the dollar</h2>
+      <p class="sub">Interbank rate, rupees per US dollar. A lower line means a stronger rupee.</p>
+      <div class="chart" id="c-fx"></div>
+    </div>
+
+    <div class="card wide">
+      <h2>KSE-100 index, December 2026</h2>
+      <p class="sub">Daily close for the sessions held so far this month.</p>
+      <div class="chart" id="c-kse"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>What the numbers say</h2>
+    <ul class="read">
+      <li><b>Prices</b><span>Headline inflation was 9.74% in November, with food, housing and energy costs rising. The July–November average is 9.99%, against 5.06% a year earlier.</span></li>
+      <li><b>Interest rates</b><span>The policy rate sits 2.26 percentage points above November inflation. Rates went up in April (+100 bps) and October (+50 bps).</span></li>
+      <li><b>Output</b><span>FY26 growth of 3.65% was led by services (3.81%) and industry (3.34%). Fourth-quarter growth slowed to 2.0% as industry shrank 4.70%.</span></li>
+      <li><b>External accounts</b><span>Remittances are the main support. The goods trade deficit was $14.63bn in July–October, 16% wider than a year earlier.</span></li>
+      <li><b>The rupee</b><span>It has strengthened about 3.1% since 2 July 2025, from 285.22 to 276.36 per dollar.</span></li>
+      <li><b>Markets</b><span>The KSE-100 fell from 177,581 on 1 December to 171,935 on 9 December, a drop of 3.2%.</span></li>
+    </ul>
+  </section>
+
+  <details>
+    <summary>Monthly data table</summary>
+    <div class="tbl" id="tbl"></div>
+    <p class="note" style="margin-top:8px">Remittances for November 2026 had not been published when this page was compiled.</p>
+  </details>
+
+  <section class="card">
+    <h2>Sources and notes</h2>
+    <ol class="src">
+      <li><a href="https://www.pbs.gov.pk/wp-content/uploads/2020/07/Press-Release-November-2026.pdf">Pakistan Bureau of Statistics, CPI press release, November 2026</a></li>
+      <li><a href="https://tradingeconomics.com/pakistan/inflation-cpi">Trading Economics, monthly CPI series (Nov 2025 to Oct 2026)</a></li>
+      <li><a href="https://www.sbp.org.pk/assets/documents/press-release/PR-26-Oct-2026-Eng.pdf">State Bank of Pakistan, Monetary Policy Statement, 26 Oct 2026</a></li>
+      <li><a href="https://bolnews.com/business/pakistans-central-bank-is-expected-to-maintain-its-12-policy-rate-on-dec-14">Bol News, survey ahead of the 14 Dec MPC meeting</a></li>
+      <li><a href="https://www.brecorder.com/news/40444924">Business Recorder, FY26 GDP growth and economy size (NAC)</a></li>
+      <li><a href="https://www.dawn.com/news/2007902/2026-27-economic-survey-economy-rides-out-turbulent-waters">Dawn, Pakistan Economic Survey (earlier years' growth)</a></li>
+      <li><a href="https://en.dailypakistan.com.pk/10-Nov-2026/overseas-pakistanis-send-3-9-billion-in-october-as-12-month-remittances-hit-43-billion">Daily Pakistan, 12-month remittance table</a></li>
+      <li><a href="https://www.brecorder.com/news/40448227">Business Recorder, October 2026 remittances by country</a></li>
+      <li><a href="https://dailytimes.com.pk/?p=1582792">Daily Times, October 2026 current account</a></li>
+      <li><a href="https://www.brecorder.com/news/40447756">Business Recorder, October 2026 trade deficit (PBS)</a></li>
+      <li><a href="https://tribune.com.pk/story/2643781/sbp-reserves-rise-11m-to-216b-1">Express Tribune, SBP reserves, week to 27 Nov 2026</a></li>
+      <li><a href="https://www.brecorder.com/news/40452365">Business Recorder, weekly rupee review</a></li>
+      <li><a href="https://mettisglobal.news/PSX-Closing-Bell-Bulls-Sneak-Through-65536">Mettis Global, PSX closing reports, December 2026</a></li>
+    </ol>
+    <p class="note">Monthly policy rate is the rate in force at month end. The July 2026 current account figure (−$445m) is worked out from the reported four-month total and the August to October figures. The reserves and rupee charts use the dates on which each value was reported, so points are not evenly spaced. FY means fiscal year, July to June.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var MON=['Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026','Jun 2026','Jul 2026','Aug 2026','Sep 2026','Oct 2026','Nov 2026'];
+  var CPI=[6.15,5.6,5.8,7.0,7.3,10.9,11.7,11.1,9.2,11.15,10.26,9.61,9.74];
+  var POL=[11,10.5,10.5,10.5,10.5,11.5,11.5,11.5,11.5,11.5,11.5,12,12];
+  var REM=[3.19,3.59,3.46,3.29,3.83,3.54,4.25,3.47,3.63,3.66,3.59,3.89];
+  var pct=function(v){return v.toFixed(2)+'%'};
+  var draws=[];
+
+  function tipShow(el,html,x,y){
+    var t=el.querySelector('.tip'); if(!t)return;
+    t.innerHTML=html; t.hidden=false;
+    var w=t.offsetWidth,h=t.offsetHeight;
+    t.style.left=Math.min(Math.max(x-w/2,0),el.clientWidth-w)+'px';
+    t.style.top=Math.max(y-h-8,0)+'px';
+  }
+  function tipHide(el){var t=el.querySelector('.tip'); if(t)t.hidden=true}
+
+  function lineChart(el,c){
+    var W=el.clientWidth||560,H=c.h||250,m={l:48,r:24,t:14,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+    var X=function(x){return m.l+(x-c.x0)/(c.x1-c.x0)*iw},Y=function(y){return m.t+(1-(y-c.y0)/(c.y1-c.y0))*ih};
+    var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+c.label+'">';
+    if(c.band)s+='<rect class="band" x="'+m.l+'" y="'+Y(c.band[1])+'" width="'+iw+'" height="'+(Y(c.band[0])-Y(c.band[1]))+'"/><text class="tick" x="'+(m.l+6)+'" y="'+(Y(c.band[1])+13)+'">'+c.band[2]+'</text>';
+    c.yt.forEach(function(v){s+='<line class="grid" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="tick" x="'+(m.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+c.yf(v)+'</text>'});
+    s+='<line class="axis" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+(m.t+ih)+'" y2="'+(m.t+ih)+'"/>';
+    c.xt.forEach(function(t){s+='<text class="tick" x="'+X(t[0])+'" y="'+(H-8)+'" text-anchor="middle">'+t[1]+'</text>'});
+    c.series.forEach(function(se){
+      var d='';
+      se.pts.forEach(function(p,i){
+        if(i===0)d+='M'+X(p[0])+' '+Y(p[1]);
+        else if(se.step)d+='H'+X(p[0])+'V'+Y(p[1]);
+        else d+='L'+X(p[0])+' '+Y(p[1]);
+      });
+      s+='<path d="'+d+'" fill="none" style="stroke:var(--'+se.c+')" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      se.pts.forEach(function(p,i){
+        var last=i===se.pts.length-1;
+        if(se.dots!==false||last)s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+(last?5:3.5)+'" style="fill:var(--'+se.c+');stroke:var(--surface)" stroke-width="1.5"/>';
+      });
+    });
+    s+='<line class="xh" y1="'+m.t+'" y2="'+(m.t+ih)+'" hidden/>';
+    s+='<rect class="hit" x="'+m.l+'" y="'+m.t+'" width="'+iw+'" height="'+ih+'" fill="transparent"/></svg><div class="tip" hidden></div>';
+    el.innerHTML=s;
+    var xs=[];c.series.forEach(function(se){se.pts.forEach(function(p){if(xs.indexOf(p[0])<0)xs.push(p[0])})});xs.sort(function(a,b){return a-b});
+    var svg=el.querySelector('svg'),xh=svg.querySelector('.xh'),hit=svg.querySelector('.hit');
+    function move(e){
+      var r=svg.getBoundingClientRect(),cx=e.touches?e.touches[0].clientX:e.clientX;
+      var xv=c.x0+(cx-r.left-m.l)/iw*(c.x1-c.x0),best=xs[0];
+      xs.forEach(function(x){if(Math.abs(x-xv)<Math.abs(best-xv))best=x});
+      xh.setAttribute('x1',X(best));xh.setAttribute('x2',X(best));xh.hidden=false;
+      var lab='',rows='';
+      c.series.forEach(function(se){
+        var p=se.pts.filter(function(p){return p[0]===best})[0];
+        if(p){lab=p[2]||lab;rows+='<div><i style="background:var(--'+se.c+')"></i>'+se.n+': <b>'+c.tf(p[1])+'</b></div>'}
+      });
+      tipShow(el,'<div class="th">'+lab+'</div>'+rows,X(best),m.t+24);
+    }
+    hit.addEventListener('mousemove',move);
+    hit.addEventListener('touchstart',move,{passive:true});
+    hit.addEventListener('touchmove',move,{passive:true});
+    hit.addEventListener('mouseleave',function(){xh.hidden=true;tipHide(el)});
+  }
+
+  function barChart(el,c){
+    var W=el.clientWidth||460,H=c.h||240,m={l:48,r:10,t:16,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+    var n=c.d.length,step=iw/n,bw=Math.min(step*0.68,56);
+    var Y=function(y){return m.t+(1-(y-c.y0)/(c.y1-c.y0))*ih},zero=Y(0);
+    var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+c.label+'">';
+    c.yt.forEach(function(v){s+='<line class="grid" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="tick" x="'+(m.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+c.yf(v)+'</text>'});
+    s+='<line class="axis" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+zero+'" y2="'+zero+'"/>';
+    var skip=step<34?2:1;
+    c.d.forEach(function(d,i){
+      var cx=m.l+step*(i+.5),x=cx-bw/2,y=Y(d.v),r=Math.min(4,bw/2,Math.abs(zero-y)),p;
+      if(d.v>=0)p='M'+x+' '+zero+'V'+(y+r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'H'+(x+bw-r)+'Q'+(x+bw)+' '+y+' '+(x+bw)+' '+(y+r)+'V'+zero+'Z';
+      else p='M'+x+' '+zero+'V'+(y-r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'H'+(x+bw-r)+'Q'+(x+bw)+' '+y+' '+(x+bw)+' '+(y-r)+'V'+zero+'Z';
+      s+='<path class="bar" d="'+p+'"/>';
+      if(c.vl)s+='<text class="val" x="'+cx+'" y="'+(d.v>=0?y-6:y+15)+'" text-anchor="middle">'+c.tf(d.v)+'</text>';
+      if(i%skip===0)s+='<text class="tick" x="'+cx+'" y="'+(H-8)+'" text-anchor="middle">'+d.l+'</text>';
+    });
+    c.d.forEach(function(d,i){s+='<rect class="col" data-i="'+i+'" x="'+(m.l+step*i)+'" y="'+m.t+'" width="'+step+'" height="'+ih+'" fill="transparent"/>'});
+    s+='</svg><div class="tip" hidden></div>';
+    el.innerHTML=s;
+    el.querySelectorAll('.col').forEach(function(r){
+      var show=function(){var i=+r.getAttribute('data-i'),d=c.d[i];tipShow(el,'<div class="th">'+d.t+'</div><div><i style="background:var(--s1)"></i>'+c.tf(d.v)+'</div>',m.l+step*(i+.5),Math.min(Y(d.v),zero)-2)};
+      r.addEventListener('mouseenter',show);r.addEventListener('touchstart',show,{passive:true});
+      r.addEventListener('mouseleave',function(){tipHide(el)});
+    });
+  }
+
+  function reg(id,fn){var el=document.getElementById(id);var last=0;function go(){last=el.clientWidth;fn(el)}go();draws.push(function(){if(el.clientWidth!==last)go()})}
+
+  /* Inflation vs policy rate */
+  reg('c-infl',function(el){
+    lineChart(el,{label:'Line chart of annual CPI inflation and the SBP policy rate, November 2025 to November 2026',
+      x0:0,x1:12,y0:4,y1:13,yt:[4,6,8,10,12],yf:function(v){return v+'%'},tf:pct,band:[5,7,'SBP target range 5–7%'],
+      xt:[[0,'Nov 25'],[3,'Feb 26'],[6,'May 26'],[9,'Aug 26'],[12,'Nov 26']],
+      series:[
+        {n:'CPI inflation',c:'s1',pts:CPI.map(function(v,i){return [i,v,MON[i]]})},
+        {n:'Policy rate',c:'s2',step:true,dots:false,pts:POL.map(function(v,i){return [i,v,MON[i]]})}
+      ]});
+  });
+
+  /* GDP */
+  reg('c-gdp',function(el){
+    barChart(el,{label:'Bar chart of real GDP growth, FY23 to FY26',y0:-1,y1:4.5,yt:[-1,0,1,2,3,4],yf:function(v){return v+'%'},tf:pct,vl:true,
+      d:[{l:'FY23',t:'FY2022-23',v:-0.2},{l:'FY24',t:'FY2023-24',v:2.62},{l:'FY25',t:'FY2024-25',v:3.18},{l:'FY26',t:'FY2025-26',v:3.65}]});
+  });
+
+  /* Remittances */
+  reg('c-rem',function(el){
+    var sh=['Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'];
+    barChart(el,{label:'Bar chart of monthly workers remittances, November 2025 to October 2026',y0:0,y1:5,yt:[0,1,2,3,4,5],yf:function(v){return '$'+v+'bn'},tf:function(v){return '$'+v.toFixed(2)+'bn'},
+      d:REM.map(function(v,i){return {l:sh[i],t:MON[i],v:v}})});
+  });
+
+  /* Corridors */
+  (function(){
+    var rows=[['Saudi Arabia',982],['UAE',816],['United Kingdom',592],['EU countries',461],['United States',329]],mx=1000,h='';
+    rows.forEach(function(r){h+='<div class="r"><span>'+r[0]+'</span><div class="t"><div class="f" style="width:'+(r[1]/mx*100)+'%"></div></div><span class="n">$'+r[1]+'m</span></div>'});
+    document.getElementById('c-cor').innerHTML=h;
+  })();
+
+  /* Current account */
+  reg('c-ca',function(el){
+    barChart(el,{label:'Bar chart of monthly current account balance, July to October 2026',y0:-500,y1:100,yt:[-500,-400,-300,-200,-100,0,100],
+      yf:function(v){return v},tf:function(v){return (v>0?'+':v<0?'−':'')+'$'+Math.abs(v)+'m'},vl:true,
+      d:[{l:'Jul',t:'July 2026',v:-445},{l:'Aug',t:'August 2026',v:-73},{l:'Sep',t:'September 2026',v:-371},{l:'Oct',t:'October 2026',v:39}]});
+  });
+
+  /* Reserves */
+  reg('c-res',function(el){
+    var P=[[0,14.5,'End Jun 2025'],[5.6,15.90,'19 Dec 2025'],[9.0,16.38,'27 Mar 2026'],[9.6,15.10,'17 Apr 2026'],[11.2,17.22,'5 Jun 2026'],[12.5,17.26,'17 Jul 2026'],[14.6,21.4,'18 Sep 2026'],[17.9,21.605,'27 Nov 2026']];
+    lineChart(el,{label:'Line chart of SBP foreign exchange reserves, June 2025 to November 2026',x0:0,x1:18,y0:12,y1:24,yt:[12,15,18,21,24],yf:function(v){return '$'+v+'bn'},tf:function(v){return '$'+v.toFixed(2)+'bn'},
+      xt:[[0,'Jun 25'],[6,'Dec 25'],[12,'Jun 26'],[18,'Dec 26']],series:[{n:'SBP reserves',c:'s1',pts:P}]});
+  });
+
+  /* Rupee */
+  reg('c-fx',function(el){
+    var P=[[0,285.22,'2 Jul 2025'],[6,280.12,'31 Dec 2025'],[9.5,278.85,'17 Apr 2026'],[12.5,277.87,'17 Jul 2026'],[16.9,276.35,'27 Nov 2026']];
+    lineChart(el,{label:'Line chart of the interbank rupee rate per US dollar, July 2025 to November 2026',x0:0,x1:17,y0:274,y1:288,yt:[276,280,284,288],yf:function(v){return v},tf:function(v){return 'Rs '+v.toFixed(2)},
+      xt:[[0,'Jul 25'],[6,'Jan 26'],[12,'Jul 26']],series:[{n:'PKR per US$',c:'s1',pts:P}]});
+  });
+
+  /* KSE-100 */
+  reg('c-kse',function(el){
+    var D=['1 Dec','2 Dec','3 Dec','4 Dec','7 Dec','8 Dec','9 Dec'],V=[177581.48,177094.88,174242.79,173789.30,171835.65,171657.91,171934.69];
+    lineChart(el,{label:'Line chart of the KSE-100 daily close, 1 to 9 December 2026',h:230,x0:0,x1:6,y0:170000,y1:178000,yt:[170000,172000,174000,176000,178000],yf:function(v){return (v/1000)+'k'},tf:function(v){return v.toLocaleString('en-US',{maximumFractionDigits:0})},
+      xt:D.map(function(d,i){return [i,d]}),series:[{n:'KSE-100',c:'s1',pts:V.map(function(v,i){return [i,v,D[i]+' 2026']})}]});
+  });
+
+  /* Table */
+  (function(){
+    var h='<table><thead><tr><th>Month</th><th>CPI, YoY</th><th>Policy rate</th><th>Remittances</th></tr></thead><tbody>';
+    MON.forEach(function(m,i){h+='<tr><td>'+m+'</td><td>'+pct(CPI[i])+'</td><td>'+POL[i].toFixed(2)+'%</td><td>'+(REM[i]!==undefined?'$'+REM[i].toFixed(2)+'bn':'n/a')+'</td></tr>'});
+    document.getElementById('tbl').innerHTML=h+'</tbody></table>';
+  })();
+
+  var raf;
+  window.addEventListener('resize',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){draws.forEach(function(f){f()})})});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){draws.forEach(function(f){f()})});
+})();
+</script>
+
+</body>
+</html>
